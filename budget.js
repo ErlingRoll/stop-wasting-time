@@ -1,8 +1,8 @@
 "use strict";
 
-const HOUR = 60 * 60 * 1000;
-const DAILY = HOUR;
-const MAX_ROLLOVER = HOUR;
+const MINUTE = 60 * 1000;
+const MINUTES_PER_DAY = 24 * 60;
+const DEFAULT_LIMITS = { dailyMinutes: 60, rolloverMinutes: 60 };
 const DEFAULT_DOMAIN = "youtube.com";
 
 function dayKey(time) {
@@ -17,23 +17,34 @@ function nextMidnight(time) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
 }
 
-function previousDayKey(time) {
-  const date = new Date(time);
-  return dayKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1));
+function validLimits(limits) {
+  return Number.isInteger(limits?.dailyMinutes) && limits.dailyMinutes >= 1
+    && limits.dailyMinutes <= MINUTES_PER_DAY
+    && Number.isInteger(limits.rolloverMinutes) && limits.rolloverMinutes >= 0
+    && limits.rolloverMinutes <= MINUTES_PER_DAY;
 }
 
-function remaining(site) {
-  return Math.max(0, DAILY + site.rollover - site.used);
+function rolloverFor(site, limits) {
+  return Math.min(site.rollover, limits.rolloverMinutes * MINUTE);
 }
 
-function rollToDay(site, time) {
+function allowanceFor(site, limits) {
+  return limits.dailyMinutes * MINUTE + rolloverFor(site, limits);
+}
+
+function remaining(site, limits) {
+  return Math.max(0, allowanceFor(site, limits) - site.used);
+}
+
+function rollToDay(site, time, limits) {
   const day = dayKey(time);
   if (day <= site.day) return false;
 
-  // One fully unused day between checkpoints already fills the rollover cap.
-  site.rollover = site.day === previousDayKey(time)
-    ? Math.min(MAX_ROLLOVER, remaining(site))
-    : MAX_ROLLOVER;
+  // Count calendar dates so a daylight saving transition does not affect skipped days.
+  const daysPassed = (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${site.day}T00:00:00Z`))
+    / (MINUTES_PER_DAY * MINUTE);
+  const unused = remaining(site, limits) + (daysPassed - 1) * limits.dailyMinutes * MINUTE;
+  site.rollover = Math.min(limits.rolloverMinutes * MINUTE, unused);
   site.day = day;
   site.used = 0;
   return true;

@@ -56,7 +56,7 @@ async function refresh() {
     byId("status").dataset.state = state;
     byId("status").textContent = statusLabels[state];
     byId("remaining").textContent = formatClock(site.remaining);
-    byId("used").textContent = formatDuration(site.allowance - site.remaining);
+    byId("used").textContent = formatDuration(site.used);
     byId("rollover").textContent = site.rollover ? `+${formatDuration(site.rollover)}` : "0m";
     byId("budget").dataset.state = state;
     setProgress(byId("dial"), site.remaining / site.allowance);

@@ -1,10 +1,12 @@
 "use strict";
 
 const KEY = "afterglow.sites";
+const DEFAULTS_KEY = "afterglow.defaults";
 const CHECKPOINT = 5000;
 const SLEEP_GAP = 10000;
 
 let sites;
+let defaults;
 let active = new Set();
 let lastSample = 0;
 let lastSave = 0;
@@ -29,8 +31,8 @@ function save(now = Date.now()) {
   if (!dirty) return storageQueue;
   dirty = false;
   lastSave = now;
-  const snapshot = structuredClone(sites);
-  storageQueue = storageQueue.catch(() => {}).then(() => browser.storage.local.set({ [KEY]: snapshot }));
+  const snapshot = structuredClone({ [KEY]: sites, [DEFAULTS_KEY]: defaults });
+  storageQueue = storageQueue.catch(() => {}).then(() => browser.storage.local.set(snapshot));
   storageQueue.catch(error => {
     dirty = true;
     console.error("Stop wasting time could not save its budgets", error);
@@ -48,23 +50,25 @@ function advance(now = Date.now()) {
 
   for (const [domain, site] of Object.entries(sites)) {
     if (!site.enabled) continue;
-    if (count && active.has(domain) && remaining(site) > 0) {
+    const limits = site.limits ?? defaults;
+    if (count && active.has(domain)) {
       const beforeReset = Math.max(0, Math.min(now, midnight) - lastSample);
-      const increment = Math.min(beforeReset, remaining(site));
+      const increment = Math.min(beforeReset, remaining(site, limits));
       site.used += increment;
       dirty ||= increment > 0;
     }
-    const reset = rollToDay(site, now);
+    const reset = rollToDay(site, now, limits);
     if (reset && count && active.has(domain)) {
-      site.used = Math.min(remaining(site), Math.max(0, now - midnight));
+      site.used = Math.min(remaining(site, limits), Math.max(0, now - midnight));
     }
     if (reset) {
-      expired.delete(domain);
       dirty = true;
       saveNow = true;
     }
-    if (remaining(site) === 0 && !expired.has(domain)) {
-      expired.add(domain);
+    const blocked = remaining(site, limits) === 0;
+    if (blocked !== expired.has(domain)) {
+      if (blocked) expired.add(domain);
+      else expired.delete(domain);
       saveNow = true;
       queueRefresh();
     }
@@ -126,9 +130,10 @@ function queueRefresh() {
   return refreshQueue;
 }
 
-const ready = browser.storage.local.get(KEY).then(stored => {
+const ready = browser.storage.local.get([KEY, DEFAULTS_KEY]).then(stored => {
   const now = Date.now();
   sites = stored[KEY] ?? { [DEFAULT_DOMAIN]: newSite(now) };
+  defaults = stored[DEFAULTS_KEY] ?? DEFAULT_LIMITS;
   dirty = !stored[KEY];
   lastSample = now;
   advance(now);
@@ -153,10 +158,11 @@ browser.webRequest.onBeforeRequest.addListener(details => {
 }, { urls: ["*://*/*"], types: ["main_frame"] }, ["blocking"]);
 
 browser.runtime.onMessage.addListener(message => {
-  if (!["status", "add", "remove"].includes(message?.type)) return undefined;
+  if (!["status", "add", "remove", "setDefaults", "setSiteLimits"].includes(message?.type)) return undefined;
   return ready.then(async () => {
     advance();
     const domain = parseDomain(message.domain);
+    let changed = false;
     if (message.type === "add") {
       if (!domain) throw new Error("Enter a domain, such as example.com.");
       if (!await browser.permissions.contains({ origins: [sitePattern(domain)] })) {
@@ -167,30 +173,51 @@ browser.runtime.onMessage.addListener(message => {
       if (overlap) throw new Error(`${overlap} already covers part of this domain.`);
       sites[domain] ??= newSite(Date.now());
       sites[domain].enabled = true;
+      changed = true;
+    } else if (message.type === "remove" && domain && sites[domain]?.enabled) {
+      sites[domain].enabled = false;
+      active.delete(domain);
+      expired.delete(domain);
+      changed = true;
+    } else if (message.type === "setDefaults" || message.type === "setSiteLimits") {
+      const { limits } = message;
+      const inherit = message.type === "setSiteLimits" && limits === null;
+      if (!inherit && !validLimits(limits)) {
+        throw new Error("Enter a daily limit from 1 to 1,440 minutes and a rollover cap from 0 to 1,440 minutes.");
+      }
+      if (message.type === "setDefaults") {
+        defaults = limits;
+      } else {
+        if (!domain || !sites[domain]?.enabled) throw new Error("This site is no longer tracked.");
+        if (inherit) delete sites[domain].limits;
+        else sites[domain].limits = limits;
+      }
+      changed = true;
+    }
+    if (changed) {
       dirty = true;
       advance();
       await save();
       await queueRefresh();
-    } else if (message.type === "remove") {
-      if (domain && sites[domain]?.enabled) {
-        sites[domain].enabled = false;
-        active.delete(domain);
-        expired.delete(domain);
-        dirty = true;
-        await save();
-        await queueRefresh();
-      }
     }
     const now = Date.now();
     return {
       resetAt: nextMidnight(now),
-      sites: Object.entries(sites).filter(([, site]) => site.enabled).map(([domainName, site]) => ({
-        domain: domainName,
-        rollover: site.rollover,
-        allowance: DAILY + site.rollover,
-        remaining: remaining(site),
-        counting: active.has(domainName) && remaining(site) > 0
-      }))
+      defaults,
+      sites: Object.entries(sites).filter(([, site]) => site.enabled).map(([domainName, site]) => {
+        const limits = site.limits ?? defaults;
+        const left = remaining(site, limits);
+        return {
+          domain: domainName,
+          limits,
+          usesDefaults: !site.limits,
+          rollover: rolloverFor(site, limits),
+          allowance: allowanceFor(site, limits),
+          used: site.used,
+          remaining: left,
+          counting: active.has(domainName) && left > 0
+        };
+      })
     };
   });
 });

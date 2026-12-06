@@ -30,8 +30,14 @@ async function refresh() {
     }
     const left = status.resetAt - Date.now();
     const dayStart = new Date(status.resetAt - 1).setHours(0, 0, 0, 0);
+    byId("block-title").textContent = "Time’s up.";
     byId("block-domain").textContent = site.domain;
+    byId("block-domain").dataset.state = "blocked";
+    byId("block-copy").textContent = "You’ve used today’s budget. Your timer resets at local midnight.";
     byId("countdown").textContent = formatClock(left, true);
+    byId("next-caption").textContent = "UNTIL RESET";
+    byId("reopen").hidden = true;
+    byId("leave").hidden = false;
     setProgress(byId("reset-dial"), 1 - left / Math.max(1, status.resetAt - dayStart));
   } catch {
     byId("block-copy").textContent = "The budget refreshes at local midnight.";

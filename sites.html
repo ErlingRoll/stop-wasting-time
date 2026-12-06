@@ -9,22 +9,54 @@
   <script src="ui.js" defer></script>
   <script src="sites.js" defer></script>
 </head>
-<body class="full-page">
+<body class="full-page settings-page">
   <header class="page-header">
     <span class="brand"><img src="icons/stop-wasting-time-48.png" width="36" height="36" alt="">Stop wasting time</span>
   </header>
   <main class="settings">
-    <h1>Tracked sites</h1>
-    <p>Each domain and its subdomains share one hour a day. The budget resets at local midnight and carries up to one unused hour into the next day.</p>
-    <form id="add-site" class="add-site">
-      <label for="new-site">Add a domain</label>
-      <div class="form-controls">
-        <input id="new-site" type="text" inputmode="url" placeholder="example.com" required maxlength="400" spellcheck="false" autocomplete="off">
-        <button class="primary" type="submit">Add site <span aria-hidden="true">+</span></button>
-      </div>
-    </form>
-    <p id="feedback" class="error" role="status" hidden></p>
-    <ul id="domains" class="domain-list"></ul>
+    <h1>Manage sites</h1>
+    <section class="settings-section" aria-labelledby="defaults-heading">
+      <h2 id="defaults-heading">Default timer</h2>
+      <p>Applies to new sites and sites that use the default. Timers reset at local midnight.</p>
+      <form id="default-timer" class="timer-form">
+        <div class="timer-fields">
+          <label>Daily limit (min)<input type="number" name="dailyMinutes" min="1" max="1440" required></label>
+          <label>Max rollover (min)<input type="number" name="rolloverMinutes" min="0" max="1440" required></label>
+        </div>
+        <div class="timer-actions">
+          <button class="primary" type="submit" disabled>Save default</button>
+          <p id="default-feedback" role="status" hidden></p>
+        </div>
+      </form>
+    </section>
+    <section class="settings-section" aria-labelledby="sites-heading">
+      <h2 id="sites-heading">Tracked sites</h2>
+      <form id="add-site" class="add-site">
+        <label for="new-site">Add a domain</label>
+        <div class="form-controls">
+          <input id="new-site" type="text" inputmode="url" placeholder="example.com" required maxlength="400" spellcheck="false" autocomplete="off">
+          <button class="primary" type="submit">Add site <span aria-hidden="true">+</span></button>
+        </div>
+      </form>
+      <p id="feedback" class="settings-feedback" role="status" hidden></p>
+      <ul id="domains" class="domain-list"></ul>
+    </section>
   </main>
+  <dialog id="site-timer-dialog" class="timer-dialog" aria-labelledby="timer-heading">
+    <h2 id="timer-heading">Edit timer</h2>
+    <p id="timer-domain" class="timer-domain"></p>
+    <form id="site-timer" class="timer-form">
+      <div class="timer-fields">
+        <label>Daily limit (min)<input type="number" name="dailyMinutes" min="1" max="1440" required autofocus></label>
+        <label>Max rollover (min)<input type="number" name="rolloverMinutes" min="0" max="1440" required></label>
+      </div>
+      <div class="timer-actions">
+        <button class="primary" type="submit">Save timer</button>
+        <button class="quiet-button" id="use-defaults" type="button">Use default</button>
+        <button class="quiet-button" id="cancel-timer" type="button">Cancel</button>
+      </div>
+      <p id="timer-feedback" class="error" role="status" hidden></p>
+    </form>
+  </dialog>
 </body>
 </html>

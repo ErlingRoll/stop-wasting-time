@@ -13,15 +13,23 @@ You need desktop Firefox 140 or newer and a local copy of this repository. The a
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Click **Load Temporary Add-on** and select `manifest.json` in the repository root.
 3. Open **Stop wasting time** from Firefox's **Extensions** menu. `youtube.com` is tracked by default.
-4. Use **Manage sites** in the popup to add or remove a domain. When you add one, grant Firefox the requested site access.
+4. Open **Manage sites** in the popup to add domains or edit timers. When you add a domain, grant Firefox the requested site access.
 
 Firefox removes the temporary add-on when it restarts. A regular installation requires [Mozilla signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
 
+## Edit timers
+
+- In **Manage sites → Default timer**, enter the daily limit and maximum rollover in minutes, then click **Save default**. New domains and domains using the default share those settings.
+- Next to a domain, click **Edit timer** to set its own daily limit and rollover cap. Choose **Use default** to return to the shared settings.
+- Changes apply immediately and time already used still counts. Set the rollover cap to zero to start each day with just the daily limit.
+
+[See the timer settings](docs/timers.png)
+
 ## How the daily limit works
 
-- Each tracked domain gets 60 minutes per day. Its subdomains share the budget. For example, `www.youtube.com` and `m.youtube.com` both count toward `youtube.com`.
+- The starting default is 60 minutes per day with up to 60 minutes of rollover. A domain and its subdomains share one budget. For example, `www.youtube.com` and `m.youtube.com` both count toward `youtube.com`.
 - Time counts while the site is the selected tab in a focused Firefox window or while one of its tabs is playing audible media in the background. Each domain counts once, even if several of its tabs are in use.
-- At **00:00 local time**, each domain gets 60 fresh minutes plus up to 60 unused minutes from the previous day. If you use 20 minutes from a 60-minute budget, you start the next day with 100 minutes. The daily allowance can reach 120 minutes.
+- At **00:00 local time**, each domain gets its daily limit plus unused minutes from the previous day, up to its rollover cap. With the starting defaults, using 20 minutes out of 60 leaves 40 to carry forward. The next day starts with 100 minutes.
 - At zero, the add-on redirects open tabs and new visits to the block screen. It shows the time until midnight and offers to reopen the site when time is available again.
 
 The add-on stores domain settings and usage totals in the current Firefox profile. It has no account, sync, or analytics.
