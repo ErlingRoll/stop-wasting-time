@@ -44,3 +44,7 @@ The repository uses plain HTML, CSS, and JavaScript. After editing the source, c
 | `budget.js` | Domain matching, daily limits, and rollover |
 | `background.js` | Tab tracking, local storage, and blocking |
 | `popup.html`, `sites.html`, `blocked.html` | Toolbar timer, site settings, and block screen |
+
+## License
+
+[MIT License](LICENSE) · Copyright (c) 2026 Erling Roll
