@@ -13,7 +13,7 @@ async function refresh() {
     if (!site || site.remaining > 0) {
       const title = site ? "Time restored." : "Site available.";
       byId("block-title").textContent = title;
-      byId("block-domain").textContent = site?.domain ?? "Afterglow";
+      byId("block-domain").textContent = site?.domain ?? "No active limit";
       byId("block-domain").dataset.state = "ready";
       byId("block-copy").textContent = site
         ? "Your daily budget is available again."

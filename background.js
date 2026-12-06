@@ -33,7 +33,7 @@ function save(now = Date.now()) {
   storageQueue = storageQueue.catch(() => {}).then(() => browser.storage.local.set({ [KEY]: snapshot }));
   storageQueue.catch(error => {
     dirty = true;
-    console.error("Afterglow could not save its budgets", error);
+    console.error("Stop wasting time could not save its budgets", error);
   });
   return storageQueue;
 }
@@ -83,7 +83,7 @@ async function redirectTab(tabId, domain) {
     }
   } catch (error) {
     // A tab may be closed or replaced before the redirect runs.
-    if (await browser.tabs.get(tabId).catch(() => null)) console.warn("Afterglow could not redirect a tab", error);
+    if (await browser.tabs.get(tabId).catch(() => null)) console.warn("Stop wasting time could not redirect a tab", error);
   } finally {
     redirecting.delete(tabId);
   }
@@ -121,7 +121,7 @@ function queueRefresh() {
   });
   refreshQueue.catch(error => {
     refreshQueued = false;
-    console.error("Afterglow could not check open tabs", error);
+    console.error("Stop wasting time could not check open tabs", error);
   });
   return refreshQueue;
 }
