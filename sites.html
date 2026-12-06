@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage sites · Afterglow</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="budget.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="sites.js" defer></script>
+</head>
+<body class="full-page">
+  <header class="page-header">
+    <span class="brand"><img src="icons/afterglow-48.png" width="36" height="36" alt="">Afterglow</span>
+  </header>
+  <main class="settings">
+    <h1>Tracked sites</h1>
+    <p>Each domain and its subdomains share one hour a day. The budget resets at local midnight and carries up to one unused hour into the next day.</p>
+    <form id="add-site" class="add-site">
+      <label for="new-site">Add a domain</label>
+      <div class="form-controls">
+        <input id="new-site" type="text" inputmode="url" placeholder="example.com" required maxlength="400" spellcheck="false" autocomplete="off">
+        <button class="primary" type="submit">Add site <span aria-hidden="true">+</span></button>
+      </div>
+    </form>
+    <p id="feedback" class="error" role="status" hidden></p>
+    <ul id="domains" class="domain-list"></ul>
+  </main>
+</body>
+</html>

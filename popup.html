@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Afterglow</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="ui.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body class="popup">
+  <header class="topbar">
+    <span class="brand"><img src="icons/afterglow-48.png" width="32" height="32" alt="">Afterglow</span>
+    <button class="quiet-button" id="manage" type="button">Manage sites <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <section class="budget-card" id="budget" aria-label="Today's budget" hidden>
+      <div class="budget-heading">
+        <h1 id="domain"></h1>
+        <span class="status" id="status"></span>
+      </div>
+      <div class="instrument">
+        <div class="instrument-grid" aria-hidden="true"></div>
+        <div class="dial" id="dial">
+          <div class="dial-face">
+            <output class="time" id="remaining"></output>
+            <span class="caption" id="caption">TIME LEFT TODAY</span>
+          </div>
+        </div>
+      </div>
+      <div class="metrics">
+        <div><span class="metric-label">Used</span><strong id="used"></strong></div>
+        <div><span class="metric-label">Rollover in</span><strong id="rollover"></strong></div>
+        <div><span class="metric-label">Local reset</span><strong>00:00</strong></div>
+      </div>
+    </section>
+    <section class="empty" id="empty" hidden>
+      <h1>No sites tracked</h1>
+      <p>Add a domain to give it a daily time budget.</p>
+      <button class="primary" type="button" id="empty-manage">Add a site</button>
+    </section>
+    <section id="other-sites" class="site-switcher" aria-labelledby="switch-title" hidden>
+      <h2 id="switch-title">Tracked sites</h2>
+      <div id="site-list"></div>
+    </section>
+    <p id="error" class="error" role="alert" hidden>Afterglow couldn’t read your time budget.</p>
+  </main>
+</body>
+</html>

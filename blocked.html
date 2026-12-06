@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Time’s up · Afterglow</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="ui.js" defer></script>
+  <script src="blocked.js" defer></script>
+</head>
+<body class="full-page blocked">
+  <header class="page-header">
+    <span class="brand"><img src="icons/afterglow-48.png" width="36" height="36" alt="">Afterglow</span>
+  </header>
+  <main class="block-main">
+    <div class="block-layout">
+      <div class="block-copy">
+        <span class="status" data-state="blocked" id="block-domain">Daily limit reached</span>
+        <h1 id="block-title">Time’s up.</h1>
+        <p id="block-copy">You’ve used today’s budget. Your next hour starts at local midnight.</p>
+        <button class="primary" id="leave" type="button">Close tab <span aria-hidden="true">×</span></button>
+        <a class="primary" id="reopen" hidden>Open site <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="block-art">
+        <div class="instrument-grid" aria-hidden="true"></div>
+        <div class="dial" id="reset-dial">
+          <div class="dial-face">
+            <output class="time" id="countdown">--:--:--</output>
+            <span class="caption" id="next-caption">UNTIL RESET</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 2,
+  "name": "Afterglow",
+  "version": "0.1.0",
+  "description": "Give websites a daily time budget with an automatic midnight reset.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "afterglow-focus@local.example",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["storage", "webRequest", "webRequestBlocking", "*://*.youtube.com/*"],
+  "optional_permissions": ["*://*/*"],
+  "background": { "scripts": ["budget.js", "background.js"] },
+  "browser_action": {
+    "default_title": "Afterglow",
+    "default_popup": "popup.html",
+    "default_icon": { "48": "icons/afterglow-48.png", "96": "icons/afterglow-96.png" }
+  },
+  "icons": { "48": "icons/afterglow-48.png", "96": "icons/afterglow-96.png" },
+  "options_ui": { "page": "sites.html", "open_in_tab": true },
+  "web_accessible_resources": ["blocked.html"]
+}
